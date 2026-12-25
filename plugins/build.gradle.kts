@@ -18,7 +18,7 @@ subprojects {
 
     configure<LibraryExtension> {
         // TODO: Change to your package name
-        namespace = "com.github.yournamehere"
+        namespace = "com.github.luyzaun"
         compileSdk = 36
 
         defaultConfig {
@@ -38,10 +38,10 @@ subprojects {
 
     configure<AliucordExtension> {
         // TODO: Change to your name and user ID
-        author("yournamehere", 0L, hyperlink = true)
+        author("luyzaun", 1446638180836184255, hyperlink = true)
 
         // TODO: Change to your repository
-        github("https://github.com/Aliucord/plugins-template")
+        github("https://github.com/luyzaun/Aliucord-plugins")
     }
 
     configure<KtlintExtension> {
