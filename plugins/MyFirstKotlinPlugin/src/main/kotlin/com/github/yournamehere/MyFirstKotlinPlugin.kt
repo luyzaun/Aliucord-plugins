@@ -20,24 +20,31 @@ class MyFirstKotlinPlugin : Plugin() {
             return
         }
 
-        val onViewBoundMethod = WidgetChannelsList::class.java.declaredMethods.firstOrNull {
-            it.name == "onViewBound"
+        val targetNames = setOf("onViewBound", "onViewBoundOrOnResume", "configureUI")
+        val methods = WidgetChannelsList::class.java.declaredMethods.filter {
+            it.name in targetNames
         }
 
-        if (onViewBoundMethod == null) {
-            logger.warn("WidgetChannelsList.onViewBound not found")
+        if (methods.isEmpty()) {
+            logger.warn("No target methods found in WidgetChannelsList")
             return
         }
 
-        patcher.patch(
-            onViewBoundMethod,
-            Hook { param ->
-                val view = (param.thisObject as? View)
-                    ?: (param.args.firstOrNull() as? View)
-                    ?: return@Hook
-                view.findViewById<View>(searchId)?.visibility = View.GONE
-            },
-        )
+        val hideSearchBar = Hook { param ->
+            val widget = param.thisObject as? WidgetChannelsList
+            val rootView = (param.args.firstOrNull { it is View } as? View)
+                ?: widget?.view
+                ?: return@Hook
+
+            val searchView = rootView.findViewById<View>(searchId)
+            if (searchView != null) {
+                searchView.visibility = View.GONE
+            }
+        }
+
+        for (method in methods) {
+            patcher.patch(method, hideSearchBar)
+        }
     }
 
     override fun stop(context: Context) {
