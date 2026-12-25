@@ -16,7 +16,7 @@ class MyFirstKotlinPlugin : Plugin() {
     override fun start(context: Context) {
         val searchId = Utils.getResId("channels_list_search", "id")
         if (searchId == 0) {
-            logger.error("Could not resolve resource id channels_list_search")
+            logger.warn("Could not resolve resource id channels_list_search")
             return
         }
 
@@ -25,13 +25,14 @@ class MyFirstKotlinPlugin : Plugin() {
         }
 
         if (onViewBoundMethod == null) {
-            logger.error("WidgetChannelsList.onViewBound not found")
+            logger.warn("WidgetChannelsList.onViewBound not found")
             return
         }
 
-        patcher.addPatch(
-            Hook(onViewBoundMethod) { param ->
-                val view = param.thisObject as? View
+        patcher.patch(
+            onViewBoundMethod,
+            Hook { param ->
+                val view = (param.thisObject as? View)
                     ?: (param.args.firstOrNull() as? View)
                     ?: return@Hook
                 view.findViewById<View>(searchId)?.visibility = View.GONE
